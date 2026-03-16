@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SS 2 Exam Record System</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --science-color: #27ae60;
+            --art-color: #e67e22;
+            --bg: #f0f2f5;
+            --pass: #27ae60;
+            --fail: #e74c3c;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 20px; }
+
+        .header { background: white; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+
+        .tab-box { display: flex; justify-content: center; gap: 10px; margin-bottom: -1px; }
+        .tab { 
+            padding: 12px 25px; cursor: pointer; border: none; font-weight: bold; 
+            border-radius: 8px 8px 0 0; transition: 0.3s; color: white;
+        }
+        .sci-tab { background: var(--science-color); opacity: 0.5; }
+        .art-tab { background: var(--art-color); opacity: 0.5; }
+        .active-tab { opacity: 1; transform: translateY(-2px); }
+
+        .content { display: none; background: white; padding: 20px; border-radius: 0 0 8px 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .show { display: block; }
+
+        .table-wrap { overflow-x: auto; max-height: 75vh; }
+        table { width: 100%; border-collapse: collapse; min-width: 1400px; }
+        
+        /* Two-level Sticky Header */
+        thead th { position: sticky; top: 0; background: var(--primary); color: white; padding: 8px; font-size: 11px; z-index: 10; border: 1px solid #34495e; }
+        .teacher-row th { top: 35px; background: #ecf0f1; color: #2c3e50; font-size: 10px; font-style: italic; }
+        
+        .name-col { position: sticky; left: 0; background: white; z-index: 15; border-right: 2px solid var(--primary); width: 180px; text-align: left; padding: 8px; }
+        tr:nth-child(even) .name-col { background: #f9f9f9; }
+
+        .teacher-input { width: 90%; border: none; background: transparent; font-size: 10px; text-align: center; font-weight: bold; }
+        
+        input[type="number"] { width: 42px; padding: 6px; border: 1px solid #ccc; border-radius: 3px; text-align: center; }
+        input:focus { background: #fffde7; outline: 2px solid #3498db; }
+        
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        .total-cell { font-weight: bold; background: #eee; width: 50px; text-align: center; }
+        .avg-cell { font-weight: bold; color: #2980b9; width: 50px; text-align: center; }
+        
+        .remark-cell { font-weight: bold; width: 80px; text-align: center; font-size: 11px; }
+        .pass-text { color: var(--pass); }
+        .fail-text { color: var(--fail); }
+
+        .btn-print { margin-top: 20px; padding: 15px 30px; background: #2c3e50; color: white; border: none; border-radius: 5px; cursor: pointer; float: right; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2>SS 2 Student Score Recording System</h2>
+    <p>Science & Art Departments | Automated Grading & Teacher Tracking</p>
+</div>
+
+<div class="tab-box">
+    <button class="tab sci-tab active-tab" onclick="switchDept('science', this)">SCIENCE (21 Students)</button>
+    <button class="tab art-tab" onclick="switchDept('art', this)">ART (4 Students)</button>
+</div>
+
+<div id="science" class="content show">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="name-col">Subject Heading</th>
+                    <th>Maths</th><th>Phys</th><th>Bio</th><th>Geog</th><th>T.D</th><th>ICT</th><th>Chem</th><th>Econs</th><th>Mark</th><th>Eng</th><th>Civic</th>
+                    <th>TOTAL</th><th>AVG</th><th>REMARK</th>
+                </tr>
+                <tr class="teacher-row">
+                    <th class="name-col" style="background: #ecf0f1;">Teacher's Name:</th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. A"></th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. B"></th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. C"></th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. D"></th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. E"></th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. F"></th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. G"></th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. H"></th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. I"></th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. J"></th>
+                    <th><input type="text" class="teacher-input" placeholder="Mr. K"></th>
+                    <th colspan="3">Overall Performance</th>
+                </tr>
+            </thead>
+            <tbody id="sci-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="art" class="content">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="name-col">Subject Heading</th>
+                    <th>Maths</th><th>Bio</th><th>Geog</th><th>ICT</th><th>Econs</th><th>Mark</th><th>Eng</th><th>Civic</th><th>Lit</th><th>CRS</th><th>Govt</th><th>Fin.Acc</th>
+                    <th>TOTAL</th><th>AVG</th><th>REMARK</th>
+                </tr>
+                <tr class="teacher-row">
+                    <th class="name-col" style="background: #ecf0f1;">Teacher's Name:</th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th><input type="text" class="teacher-input" placeholder="..."></th>
+                    <th colspan="3">Overall Performance</th>
+                </tr>
+            </thead>
+            <tbody id="art-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<button class="btn-print" onclick="window.print()">Print/Download Records</button>
+
+<script>
+    const config = {
+        science: { id: 'sci-body', count: 21, subjects: 11 },
+        art: { id: 'art-body', count: 4, subjects: 12 }
+    };
+
+    function init() {
+        generateTable('science');
+        generateTable('art');
+    }
+
+    function generateTable(dept) {
+        const { id, count, subjects } = config[dept];
+        const tbody = document.getElementById(id);
+        
+        for (let i = 1; i <= count; i++) {
+            let row = document.createElement('tr');
+            let nameTd = `<td class="name-col">${i}. <input type="text" placeholder="Student Name" style="border:none; width:85%; background:transparent"></td>`;
+            let subTds = '';
+            for (let j = 0; j < subjects; j++) {
+                subTds += `<td><input type="number" class="score" min="0" max="100" oninput="calculate(this, ${subjects})"></td>`;
+            }
+            row.innerHTML = `${nameTd}${subTds}<td class="total-cell">0</td><td class="avg-cell">0.0</td><td class="remark-cell">-</td>`;
+            tbody.appendChild(row);
+        }
+    }
+
+    function calculate(input, subCount) {
+        const row = input.closest('tr');
+        const scores = row.querySelectorAll('.score');
+        const remarkCell = row.querySelector('.remark-cell');
+        let total = 0;
+        
+        scores.forEach(s => {
+            let val = parseFloat(s.value) || 0;
+            if (val > 100) { s.value = 100; val = 100; }
+            total += val;
+        });
+
+        const average = (total / subCount).toFixed(1);
+        row.querySelector('.total-cell').innerText = total;
+        row.querySelector('.avg-cell').innerText = average;
+
+        if (total === 0) {
+            remarkCell.innerText = "-";
+            remarkCell.className = "remark-cell";
+        } else if (average >= 40) {
+            remarkCell.innerText = "PASS";
+            remarkCell.className = "remark-cell pass-text";
+        } else {
+            remarkCell.innerText = "FAIL";
+            remarkCell.className = "remark-cell fail-text";
+        }
+    }
+
+    function switchDept(deptId, btn) {
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('show'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active-tab'));
+        document.getElementById(deptId).classList.add('show');
+        btn.classList.add('active-tab');
+    }
+
+    init();
+</script>
+
+</body>
+</html>
